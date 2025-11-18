@@ -1,17 +1,40 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpException, HttpStatus, Param, ParseUUIDPipe, Post, Put, Query } from "@nestjs/common";
-import { Order } from "./entities/order.entity";
-import { OrderService } from "./order.service";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { validate as isUUID } from 'uuid';
+import { OrderService } from '../service/order.service';
+
+import { Order } from '../entities/order.entity';
+import { CustomerService } from 'src/cases/customers/customer.service';
 
 @Controller('orders')
 export class OrderController {
-
   constructor(
-    private readonly service: OrderService
+    private readonly customerService: CustomerService,
+    private readonly service: OrderService,
   ) {}
 
   @Get()
-  async find(): Promise<Order[]> {
+  async find(@Query('customerId') customerId: string): Promise<Order[]> {
+    if (customerId && isUUID(customerId)) {
+      const customer = await this.customerService.findById(customerId);
+      if (!customer) {
+        return [];
+      }
+      return this.service.findAll(customer);
+    }
+
     return this.service.findAll();
   }
 
@@ -25,14 +48,17 @@ export class OrderController {
 
     return found;
   }
- 
+
   @Post()
   create(@Body() order: Order): Promise<Order> {
     return this.service.save(order);
   }
 
   @Put(':id')
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() order: Order): Promise<Order> {
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() order: Order,
+  ): Promise<Order> {
     const found = await this.service.findById(id);
 
     if (!found) {

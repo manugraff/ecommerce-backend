@@ -1,21 +1,25 @@
+import { Customer } from "src/cases/customers/customer.entity";
 import { Product } from "src/cases/produtcs/product.entity";
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Order } from "./order.entity";
 
 @Entity('order-item')
 export class OrderItem {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
 
-  @ManyToOne(() => Order)
-  order: Order;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
-  @ManyToOne(() => Product, {eager: true, nullable: false})
-  product: Product;
+    @ManyToOne(() => Order)
+    order: Order;
 
-  @Column({nullable: false})
-  quantity: number;
+    @ManyToOne(() => Product, {eager: true, nullable: false})
+    product: Product;
 
-  @Column('decimal', {nullable: false, precision: 10, scale: 2})
-  value: number;
+    @Column('decimal', {nullable: false, precision: 10, scale:2})
+    quantity : number;
+
+    @Column('decimal', {nullable: false, precision: 10, scale:2})
+    value: number;
+
+
 }
