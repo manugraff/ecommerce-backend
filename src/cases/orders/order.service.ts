@@ -1,26 +1,38 @@
 import { Repository } from "typeorm";
-import { Brand } from "./brand.entity";
+import { Order } from "./order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
-export class BrandService {
+export class OrderService {
 
   constructor(
-    @InjectRepository(Brand)
-    private repository: Repository<Brand>
+    @InjectRepository(Order)
+    private repository: Repository<Order>
   ) {}
 
-  findAll(): Promise<Brand[]> {
-    return this.repository.find();
+  findAll(custumerId?: string): Promise<Order[]> {
+    if (custumerId) {
+      return this.repository.find({
+        where: {
+          custumerId: custumerId
+        }
+      });
+    } 
   }
 
-  findById(id: string): Promise<Brand | null> {
+  findById(id: string): Promise<Order | null> {
     return this.repository.findOneBy({id: id});
   }
 
-  save(brand: Brand): Promise<Brand> {
-    return this.repository.save(brand);
+
+  save(order: Order): Promise<Order> {
+    const total = order.items.reduce((sum, item) => {
+    return sum + Number(OrderItem.quantity) * Number(OrderItem.value);
+    }, 0);
+    order.total = total;
+    return this.repository.save(order);
+
   }
 
   async remove(id: string): Promise<void> {

@@ -4,13 +4,16 @@ import { Product } from "./product.entity";
 import { ProductService } from "./product.service";
 import { ProductController } from "./product.controller";
 import { CategoryModule } from "../categories/category.module";
+import { Order } from "./entities/order.entity";
+import { OrderService } from "./order.service";
+import { OrderController } from "./order.controller";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Product]),
+    TypeOrmModule.forFeature([Order, Order]),
     CategoryModule
   ],
-  providers: [ProductService],
-  controllers: [ProductController]
+  providers: [OrderService],
+  controllers: [OrderController]
 })
-export class ProductModule {}
+export class OrderModule {}
